@@ -1,0 +1,68 @@
+
+--- 1. Normal approved enquiry ---
+[INFO ] trigger     event received
+[INFO ] validate    schema valid
+[INFO ] decide      tier 'standard' -> 7 checklist items
+[INFO ] approval    APPROVED by simulated-reviewer: auto-approved for demo/test
+[INFO ] connector   mock connectors initialised (no real systems)
+[INFO ] connector   crm.create_client succeeded
+[INFO ] connector   email.send_welcome succeeded
+[INFO ] connector   tasks.create_tasks succeeded
+[INFO ] output      checklist written to output/checklists/ENQ-2026-001.json; enquiry marked as onboarded
+
+--- 2. Same event replayed (duplicate) ---
+[INFO ] trigger     event received
+[INFO ] validate    schema valid
+[WARN ] dedupe      ENQ-2026-001 already onboarded: duplicate skipped, no actions taken
+
+--- 3. Invalid event ---
+[INFO ] trigger     event received
+[WARN ] validate    event rejected: invalid schema
+
+--- 4. Enquiry not approved ---
+[INFO ] trigger     event received
+[INFO ] validate    schema valid
+[WARN ] validate    enquiry status is 'pending_review', not approved: routed to rejected/
+
+--- 5. Transient failure, recovers ---
+[INFO ] trigger     event received
+[INFO ] validate    schema valid
+[INFO ] decide      tier 'premium' -> 8 checklist items
+[INFO ] approval    APPROVED by simulated-reviewer: auto-approved for demo/test
+[INFO ] connector   mock connectors initialised (no real systems)
+[WARN ] retry       crm.create_client failed (attempt 1/3): crm: simulated timeout (HTTP 503), call #1
+[WARN ] retry       crm.create_client failed (attempt 2/3): crm: simulated timeout (HTTP 503), call #2
+[INFO ] connector   crm.create_client succeeded
+[INFO ] connector   email.send_welcome succeeded
+[INFO ] connector   tasks.create_tasks succeeded
+[INFO ] output      checklist written to output/checklists/ENQ-2026-004.json; enquiry marked as onboarded
+
+--- 6. Failure, retries exhausted ---
+[INFO ] trigger     event received
+[INFO ] validate    schema valid
+[INFO ] decide      tier 'standard' -> 7 checklist items
+[INFO ] approval    APPROVED by simulated-reviewer: auto-approved for demo/test
+[INFO ] connector   mock connectors initialised (no real systems)
+[INFO ] connector   crm.create_client succeeded
+[WARN ] retry       email.send_welcome failed (attempt 1/3): email: simulated timeout (HTTP 503), call #1
+[WARN ] retry       email.send_welcome failed (attempt 2/3): email: simulated timeout (HTTP 503), call #2
+[WARN ] retry       email.send_welcome failed (attempt 3/3): email: simulated timeout (HTTP 503), call #3
+[ERROR] failure     workflow failed: email.send_welcome: gave up after 3 attempts. Event sent to dead_letter/ for manual replay
+
+--- 7. Human reviewer rejects ---
+[INFO ] trigger     event received
+[INFO ] validate    schema valid
+[INFO ] decide      tier 'basic' -> 5 checklist items
+[WARN ] approval    REJECTED by simulated-reviewer: auto-rejected for demo/test
+
+======================================================================
+SUMMARY
+PASS  1. Normal approved enquiry               -> completed
+PASS  2. Same event replayed (duplicate)       -> duplicate_skipped
+PASS  3. Invalid event                         -> rejected_invalid
+PASS  4. Enquiry not approved                  -> rejected_not_approved
+PASS  5. Transient failure, recovers           -> completed
+PASS  6. Failure, retries exhausted            -> failed
+PASS  7. Human reviewer rejects                -> rejected_by_human
+
+Mock external calls recorded: 7 (all mock, no network). Log: logs/workflow.jsonl

@@ -1,0 +1,8 @@
+{
+  "event_id": "evt-1006",
+  "enquiry_id": "ENQ-2026-006",
+  "status": "approved",
+  "client": {"name": "Dev Patil", "email": "dev@example.test", "company": "Patil Agro"},
+  "service_tier": "basic",
+  "received_at": "2026-12-10T09:55:00+05:30"
+}

@@ -1,0 +1,8 @@
+{
+  "event_id": "evt-1002",
+  "enquiry_id": "ENQ-2026-002",
+  "status": "approved",
+  "client": {"name": "Rahul Nair", "email": "not-an-email", "company": ""},
+  "service_tier": "gold",
+  "received_at": "2026-12-10T09:35:00+05:30"
+}

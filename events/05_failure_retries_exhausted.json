@@ -1,0 +1,9 @@
+{
+  "event_id": "evt-1005",
+  "enquiry_id": "ENQ-2026-005",
+  "status": "approved",
+  "client": {"name": "Neha Rao", "email": "neha@example.test", "company": "Rao Analytics"},
+  "service_tier": "standard",
+  "received_at": "2026-12-10T09:50:00+05:30",
+  "simulate": {"connector": "email", "mode": "transient", "times": 99}
+}

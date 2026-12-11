@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+# runtime artefacts (samples are kept in docs/)
+output/
+logs/
+state/

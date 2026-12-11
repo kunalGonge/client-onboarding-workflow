@@ -1,0 +1,8 @@
+{
+  "event_id": "evt-1001",
+  "enquiry_id": "ENQ-2026-001",
+  "status": "approved",
+  "client": {"name": "Asha Verma", "email": "asha.verma@example.test", "company": "Verma Textiles"},
+  "service_tier": "standard",
+  "received_at": "2026-12-10T09:30:00+05:30"
+}

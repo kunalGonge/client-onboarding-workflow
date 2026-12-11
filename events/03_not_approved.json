@@ -1,0 +1,8 @@
+{
+  "event_id": "evt-1003",
+  "enquiry_id": "ENQ-2026-003",
+  "status": "pending_review",
+  "client": {"name": "Meera Joshi", "email": "meera@example.test", "company": "Joshi Foods"},
+  "service_tier": "basic",
+  "received_at": "2026-12-10T09:40:00+05:30"
+}

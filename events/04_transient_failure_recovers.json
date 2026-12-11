@@ -1,0 +1,9 @@
+{
+  "event_id": "evt-1004",
+  "enquiry_id": "ENQ-2026-004",
+  "status": "approved",
+  "client": {"name": "Kabir Shah", "email": "kabir@example.test", "company": "Shah Logistics"},
+  "service_tier": "premium",
+  "received_at": "2026-12-10T09:45:00+05:30",
+  "simulate": {"connector": "crm", "mode": "transient", "times": 2}
+}
