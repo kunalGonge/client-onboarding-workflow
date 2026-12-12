@@ -3,220 +3,485 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Client Onboarding Workflow — Live Prototype (AUTO-016)</title>
+  <title>Client Onboarding Workflow — AI Automations (AUTO-016)</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --card: #0b1220;
-      --border: #334155;
-      --text: #f8fafc;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #182235;
+      --card: #0c1322;
+      --border: #243148;
+      --border-strong: #36496b;
+      --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --ok: #22c55e;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.14);
       --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
       --err: #ef4444;
+      --err-soft: rgba(239, 68, 68, 0.14);
+      --radius: 14px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 420px at 10% -10%, rgba(59, 130, 246, 0.16), transparent 60%),
+        radial-gradient(700px 380px at 90% -10%, rgba(16, 185, 129, 0.10), transparent 60%),
+        var(--bg);
       color: var(--text);
       line-height: 1.5;
+      min-height: 100vh;
     }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 22px; }
+
+    /* Top bar */
     header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       border-bottom: 1px solid var(--border);
-      padding: 20px 24px;
+      background: rgba(9, 13, 22, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    .wrap { max-width: 1200px; margin: 0 auto; }
-    .badge {
-      display: inline-block;
-      background: rgba(59, 130, 246, 0.2);
-      color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, 0.4);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 16px; color: #fff;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      font-size: 13px;
       font-weight: 600;
-      margin-bottom: 8px;
+      border-radius: 9px;
+      padding: 8px 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    h1 { margin: 0; font-size: 26px; }
-    .sub { color: #cbd5e1; margin: 6px 0 0; font-size: 14px; }
-    main { padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    @media (max-width: 920px) { main { grid-template-columns: 1fr; } }
-    .panel {
-      background: var(--panel);
+    button:hover { border-color: #64748b; background: #223049; transform: translateY(-1px); }
+    button.primary {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      border-color: #3b82f6;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+    button.primary:hover { filter: brightness(1.08); }
+    button.demo-btn {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    button.demo-btn:hover { background: rgba(16, 185, 129, 0.22); }
+    button.approve { background: #16a34a; border-color: #16a34a; color: #fff; }
+    button.reject { background: #dc2626; border-color: #dc2626; color: #fff; }
+
+    /* Pipeline strip */
+    .pipeline-card {
+      margin-top: 20px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .pipeline-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .pipeline-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .nodes {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 960px) { .nodes { grid-template-columns: repeat(2, 1fr); } }
+    .node {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 10px;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+    .node .n-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .node .n-num { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .node .n-dot { width: 8px; height: 8px; border-radius: 50%; background: #475569; }
+    .node .n-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .node .n-sub { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .node.ok { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.08); }
+    .node.ok .n-dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .node.warn { border-color: rgba(245, 158, 11, 0.65); background: rgba(245, 158, 11, 0.08); }
+    .node.warn .n-dot { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+    .node.err { border-color: rgba(239, 68, 68, 0.65); background: rgba(239, 68, 68, 0.08); }
+    .node.err .n-dot { background: var(--err); box-shadow: 0 0 8px var(--err); }
+
+    /* Main Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 460px 1fr;
+      gap: 20px;
+      margin: 20px 0 36px;
+      align-items: start;
+    }
+    @media (max-width: 1020px) { .grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-    h2 { margin: 0; font-size: 16px; color: #e2e8f0; }
-    .presets { display: flex; flex-wrap: wrap; gap: 8px; }
-    button {
-      background: #334155;
-      color: var(--text);
-      border: 1px solid #475569;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      cursor: pointer;
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .panel h2 { margin: 0; font-size: 15px; font-weight: 700; }
+
+    /* Scenario Pills */
+    .presets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .preset-btn {
+      justify-content: flex-start;
+      padding: 8px 10px;
+      font-size: 12px;
       font-weight: 500;
-    }
-    button:hover { background: #475569; }
-    button.primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
-    button.primary:hover { background: var(--accent-hover); }
-    button.approve { background: #16a34a; border-color: #16a34a; font-weight: 600; }
-    button.reject { background: #dc2626; border-color: #dc2626; font-weight: 600; }
-    textarea {
-      width: 100%;
-      min-height: 230px;
       background: var(--card);
-      color: #e2e8f0;
+      border-color: var(--border);
+    }
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #93c5fd;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 11px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+    .tab:hover { background: transparent; color: var(--text); transform: none; }
+    .tab.active { background: var(--surface-2); color: var(--text); }
+
+    /* Form */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 8px 10px;
+      font-family: inherit;
       font-size: 13px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    textarea {
+      min-height: 240px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
       resize: vertical;
     }
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; }
-    select {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 7px 10px;
-      border-radius: 8px;
-      font-size: 13px;
-    }
-    .steps { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-    @media (max-width: 700px) { .steps { grid-template-columns: repeat(2, 1fr); } }
-    .step {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 6px;
-      text-align: center;
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .step.ok { border-color: var(--ok); color: #86efac; background: rgba(34, 197, 94, 0.1); }
-    .step.warn { border-color: var(--warn); color: #fde68a; background: rgba(245, 158, 11, 0.1); }
-    .step.err { border-color: var(--err); color: #fca5a5; background: rgba(239, 68, 68, 0.1); }
+
+    /* Approval Banner */
     .gate {
       display: none;
-      background: rgba(59, 130, 246, 0.12);
-      border: 1px solid var(--accent);
-      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.14), rgba(37, 99, 235, 0.08));
+      border: 1px solid rgba(59, 130, 246, 0.55);
+      border-radius: 12px;
       padding: 14px;
     }
-    .gate.active { display: block; }
+    .gate.active { display: block; animation: pulseIn 0.2s ease; }
+    @keyframes pulseIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* Status Pill */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .pill.completed { background: var(--ok-soft); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+    .pill.awaiting_approval { background: var(--accent-soft); color: #93c5fd; border-color: rgba(59, 130, 246, 0.45); }
+    .pill.duplicate_skipped, .pill.rejected_invalid,
+    .pill.rejected_not_approved, .pill.rejected_by_human { background: var(--warn-soft); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+    .pill.failed { background: var(--err-soft); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+
+    /* Visual Checklist */
+    .checklist-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .task-list { display: flex; flex-direction: column; gap: 7px; }
+    .task-row {
+      display: grid;
+      grid-template-columns: 78px 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+    @media (max-width: 640px) { .task-row { grid-template-columns: 1fr auto; } }
+    .task-id { font-family: ui-monospace, monospace; font-size: 11px; color: #93c5fd; font-weight: 600; }
+    .owner-tag {
+      font-size: 11px; padding: 2px 8px; border-radius: 999px;
+      background: var(--surface-2); color: #cbd5e1; border: 1px solid var(--border);
+    }
+    .due-tag { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; }
+
+    .alert-box {
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 13px;
+    }
+    .alert-box.warn { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.08); }
+    .alert-box.err { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.08); }
+
     pre {
       margin: 0;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 12px;
       font-size: 12px;
-      overflow-x: auto;
-      max-height: 280px;
+      overflow: auto;
+      max-height: 300px;
       color: #cbd5e1;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
-    .status-pill {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: #334155;
+
+    /* Audit Logs */
+    .log-list {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      max-height: 270px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
     }
-    .status-pill.completed { background: rgba(34, 197, 94, 0.2); color: #86efac; }
-    .status-pill.duplicate_skipped, .status-pill.rejected_invalid,
-    .status-pill.rejected_not_approved, .status-pill.rejected_by_human { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
-    .status-pill.failed { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-    .log-line { margin-bottom: 4px; }
-    .INFO { color: #93c5fd; }
-    .WARN { color: #fbbf24; }
-    .ERROR { color: #f87171; }
+    .log-row {
+      display: grid;
+      grid-template-columns: 52px 76px 1fr;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.02);
+      align-items: start;
+    }
+    .lvl { font-weight: 700; text-align: center; border-radius: 4px; padding: 1px 4px; font-size: 10px; }
+    .lvl.INFO { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+    .lvl.WARN { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .lvl.ERROR { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .step-lbl { color: #94a3b8; font-weight: 600; }
+    .redacted-mark { color: #f472b6; font-weight: 700; }
+
+    /* Suite Scorecard */
+    .suite-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+    .suite-item {
+      background: var(--card); border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 8px; padding: 8px 10px; font-size: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <header>
-    <div class="wrap">
-      <div class="badge">ASSESSMENT AUTO-016 • LIVE BROWSER PROTOTYPE (GITHUB PAGES)</div>
-      <h1>Client Onboarding Workflow</h1>
-      <p class="sub">Interactive simulation of the Python prototype: trigger → schema validation → idempotency → tier checklist → human approval → mock connectors with bounded retries → redacted logs.</p>
+    <div class="container topbar">
+      <div class="brand">
+        <div class="logo">CO</div>
+        <div>
+          <h1>Client Onboarding Workflow</h1>
+          <p>ASSESSMENT AUTO-016 • Interactive GitHub Pages Prototype (Zero External Systems)</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="demo-btn" onclick="runAllDemo()">▶ Run All 7 Scenarios</button>
+        <button onclick="resetState()">↺ Reset Store</button>
+        <button class="primary" onclick="triggerWorkflow()">Run Single Event</button>
+      </div>
     </div>
   </header>
 
-  <div class="wrap">
-    <main>
+  <div class="container">
+    <!-- Pipeline Graph -->
+    <section class="pipeline-card">
+      <div class="pipeline-head">
+        <span class="pipeline-title">Live Workflow Execution Pipeline</span>
+        <span id="statusBadge" class="pill">ready</span>
+      </div>
+      <div class="nodes">
+        <div class="node" data-step="trigger"><div class="n-top"><span class="n-num">01</span><span class="n-dot"></span></div><div class="n-name">Trigger</div><div class="n-sub" id="sub-trigger">JSON enquiry</div></div>
+        <div class="node" data-step="validate"><div class="n-top"><span class="n-num">02</span><span class="n-dot"></span></div><div class="n-name">Validate</div><div class="n-sub" id="sub-validate">Schema & approved</div></div>
+        <div class="node" data-step="dedupe"><div class="n-top"><span class="n-num">03</span><span class="n-dot"></span></div><div class="n-name">Idempotency</div><div class="n-sub" id="sub-dedupe">Check enquiry_id</div></div>
+        <div class="node" data-step="decide"><div class="n-top"><span class="n-num">04</span><span class="n-dot"></span></div><div class="n-name">Decide</div><div class="n-sub" id="sub-decide">Tier → checklist</div></div>
+        <div class="node" data-step="approval"><div class="n-top"><span class="n-num">05</span><span class="n-dot"></span></div><div class="n-name">Human Gate</div><div class="n-sub" id="sub-approval">Before actions</div></div>
+        <div class="node" data-step="connector"><div class="n-top"><span class="n-num">06</span><span class="n-dot"></span></div><div class="n-name">Connectors</div><div class="n-sub" id="sub-connector">Bounded retries (3x)</div></div>
+        <div class="node" data-step="output"><div class="n-top"><span class="n-num">07</span><span class="n-dot"></span></div><div class="n-name">Output & Log</div><div class="n-sub" id="sub-output">Checklist & redaction</div></div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <!-- Left: Event Input -->
       <section class="panel">
-        <h2>1. Trigger Event Payload (JSON)</h2>
-        <div class="presets">
-          <button onclick="loadPreset('normal')">01 Normal</button>
-          <button onclick="loadPreset('invalid')">02 Invalid Schema</button>
-          <button onclick="loadPreset('not_approved')">03 Not Approved</button>
-          <button onclick="loadPreset('transient')">04 Transient (Recovers)</button>
-          <button onclick="loadPreset('exhausted')">05 Retries Exhausted</button>
-          <button onclick="loadPreset('human_reject')">06 Human Reject</button>
-        </div>
-        <textarea id="eventInput" spellcheck="false"></textarea>
-        <div class="controls">
-          <div>
-            <label for="approvalMode" style="font-size:13px;color:var(--muted);">Approval Gate:</label>
-            <select id="approvalMode">
-              <option value="interactive">Interactive (Ask Me)</option>
-              <option value="approve">Auto-Approve (Demo)</option>
-              <option value="reject">Auto-Reject (Demo)</option>
-            </select>
-          </div>
-          <div style="display:flex;gap:8px;">
-            <button onclick="resetState()">Reset State</button>
-            <button class="primary" onclick="triggerWorkflow()">▶ Run Workflow</button>
+        <div class="panel-head">
+          <h2>1. Synthetic Test Event</h2>
+          <div class="tabs">
+            <button class="tab active" id="tabForm" onclick="switchInputTab('form')">Visual Form</button>
+            <button class="tab" id="tabJson" onclick="switchInputTab('json')">Raw JSON</button>
           </div>
         </div>
 
+        <div class="presets">
+          <button class="preset-btn active" data-preset="normal" onclick="loadPreset('normal')">01 Normal Approved</button>
+          <button class="preset-btn" data-preset="invalid" onclick="loadPreset('invalid')">02 Invalid Schema</button>
+          <button class="preset-btn" data-preset="not_approved" onclick="loadPreset('not_approved')">03 Not Approved</button>
+          <button class="preset-btn" data-preset="transient" onclick="loadPreset('transient')">04 Transient Recovers</button>
+          <button class="preset-btn" data-preset="exhausted" onclick="loadPreset('exhausted')">05 Retries Exhausted</button>
+          <button class="preset-btn" data-preset="human_reject" onclick="loadPreset('human_reject')">06 Human Reject</button>
+        </div>
+
+        <!-- Visual Form View -->
+        <div id="formView" class="form-grid">
+          <div class="field"><label>Event ID</label><input id="fEventId" oninput="syncFormToJson()" /></div>
+          <div class="field"><label>Enquiry ID</label><input id="fEnquiryId" oninput="syncFormToJson()" /></div>
+          <div class="field"><label>Client Name</label><input id="fName" oninput="syncFormToJson()" /></div>
+          <div class="field"><label>Company</label><input id="fCompany" oninput="syncFormToJson()" /></div>
+          <div class="field full"><label>Client Email</label><input id="fEmail" oninput="syncFormToJson()" /></div>
+          <div class="field">
+            <label>Service Tier</label>
+            <select id="fTier" onchange="syncFormToJson()">
+              <option value="basic">basic (5 items)</option>
+              <option value="standard">standard (7 items)</option>
+              <option value="premium">premium (8 items)</option>
+              <option value="gold">gold (invalid tier)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Enquiry Status</label>
+            <select id="fStatus" onchange="syncFormToJson()">
+              <option value="approved">approved</option>
+              <option value="pending_review">pending_review</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Approval Gate Mode</label>
+            <select id="approvalMode">
+              <option value="interactive">Interactive (Pause & Ask Reviewer)</option>
+              <option value="approve">Auto-Approve (Demo Mode)</option>
+              <option value="reject">Auto-Reject (Demo Mode)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Raw JSON View -->
+        <div id="jsonView" class="hidden">
+          <textarea id="eventInput" spellcheck="false" oninput="syncJsonToForm()"></textarea>
+        </div>
+
         <div id="approvalGate" class="gate">
-          <strong>Human Approval Required Before External Mock Calls</strong>
-          <p id="gateSummary" style="margin:6px 0 10px;font-size:13px;color:#cbd5e1;"></p>
-          <div style="display:flex;gap:10px;">
-            <button class="approve" onclick="resolveGate(true)">✔ Approve & Execute Mock Connectors</button>
+          <div style="font-size:13px;font-weight:700;color:#93c5fd;">Human Approval Required Before Mock Connectors</div>
+          <p id="gateSummary" style="margin:6px 0 12px;font-size:12.5px;color:#cbd5e1;"></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="approve" onclick="resolveGate(true)">✔ Approve & Execute</button>
             <button class="reject" onclick="resolveGate(false)">✖ Reject Onboarding</button>
           </div>
         </div>
       </section>
 
+      <!-- Right: Results & Audit Logs -->
       <section class="panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h2>2. Execution Pipeline & Output</h2>
-          <span id="statusBadge" class="status-pill">ready</span>
+        <div class="panel-head">
+          <h2>2. Workflow Result & Artifacts</h2>
+          <div class="tabs">
+            <button class="tab active" id="tabVisualOut" onclick="switchOutTab('visual')">Visual Output</button>
+            <button class="tab" id="tabRawOut" onclick="switchOutTab('raw')">Raw JSON</button>
+          </div>
         </div>
-        <div class="steps" id="pipelineSteps">
-          <div class="step" data-step="trigger">1. Trigger</div>
-          <div class="step" data-step="validate">2. Validate</div>
-          <div class="step" data-step="dedupe">3. Dedupe</div>
-          <div class="step" data-step="decide">4. Decide</div>
-          <div class="step" data-step="approval">5. Approve</div>
-          <div class="step" data-step="connector">6. Connectors</div>
-          <div class="step" data-step="output">7. Output</div>
+
+        <div id="suiteSummary" class="hidden"></div>
+        <div id="visualOut">
+          <div class="alert-box" style="color:var(--muted);">
+            Select a scenario on the left and click <strong>Run Single Event</strong>, or click <strong>Run All 7 Scenarios</strong> in the top bar.
+          </div>
         </div>
-        <div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Result Artifact (Checklist / Rejected / Dead-Letter)</div>
-          <pre id="resultBox">Click "Run Workflow" to execute the prototype.</pre>
+        <pre id="rawOut" class="hidden">{}</pre>
+
+        <div class="panel-head" style="margin-top:4px;">
+          <h2>3. Redacted Audit Log Stream</h2>
+          <span style="font-size:11px;color:var(--muted);">Secrets & email names masked automatically</span>
         </div>
-        <div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Redacted Audit Logs (Secrets & Emails Masked)</div>
-          <pre id="logBox"></pre>
+        <div id="logList" class="log-list">
+          <div style="color:var(--muted);padding:6px;">No logs recorded yet.</div>
         </div>
       </section>
-    </main>
+    </div>
   </div>
 
   <script>
@@ -271,34 +536,90 @@
     const processedStore = new Set();
     let pendingContext = null;
 
+    function switchInputTab(tab) {
+      document.getElementById("tabForm").classList.toggle("active", tab === "form");
+      document.getElementById("tabJson").classList.toggle("active", tab === "json");
+      document.getElementById("formView").classList.toggle("hidden", tab !== "form");
+      document.getElementById("jsonView").classList.toggle("hidden", tab !== "json");
+    }
+
+    function switchOutTab(tab) {
+      document.getElementById("tabVisualOut").classList.toggle("active", tab === "visual");
+      document.getElementById("tabRawOut").classList.toggle("active", tab === "raw");
+      document.getElementById("visualOut").classList.toggle("hidden", tab !== "visual");
+      document.getElementById("rawOut").classList.toggle("hidden", tab !== "raw");
+    }
+
     function loadPreset(key) {
-      document.getElementById("eventInput").value = JSON.stringify(PRESETS[key], null, 2);
-      if (key === "human_reject") document.getElementById("approvalMode").value = "reject";
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.preset === key));
+      const payload = structuredClone(PRESETS[key]);
+      document.getElementById("eventInput").value = JSON.stringify(payload, null, 2);
+      syncJsonToForm();
+      document.getElementById("approvalMode").value = key === "human_reject" ? "reject" : "interactive";
+    }
+
+    function syncJsonToForm() {
+      try {
+        const ev = JSON.parse(document.getElementById("eventInput").value);
+        document.getElementById("fEventId").value = ev.event_id || "";
+        document.getElementById("fEnquiryId").value = ev.enquiry_id || "";
+        document.getElementById("fName").value = ev.client?.name || "";
+        document.getElementById("fCompany").value = ev.client?.company || "";
+        document.getElementById("fEmail").value = ev.client?.email || "";
+        document.getElementById("fTier").value = ev.service_tier || "standard";
+        document.getElementById("fStatus").value = ev.status || "approved";
+      } catch (_) {}
+    }
+
+    function syncFormToJson() {
+      let ev = {};
+      try { ev = JSON.parse(document.getElementById("eventInput").value); } catch (_) {}
+      ev.event_id = document.getElementById("fEventId").value;
+      ev.enquiry_id = document.getElementById("fEnquiryId").value;
+      ev.status = document.getElementById("fStatus").value;
+      ev.service_tier = document.getElementById("fTier").value;
+      ev.client = {
+        name: document.getElementById("fName").value,
+        email: document.getElementById("fEmail").value,
+        company: document.getElementById("fCompany").value
+      };
+      document.getElementById("eventInput").value = JSON.stringify(ev, null, 2);
     }
 
     function resetState() {
       processedStore.clear();
       pendingContext = null;
       document.getElementById("approvalGate").classList.remove("active");
-      document.getElementById("logBox").innerHTML = "";
-      document.getElementById("resultBox").textContent = "State cleared (idempotency store reset). Ready for next run.";
+      document.getElementById("suiteSummary").classList.add("hidden");
+      document.getElementById("logList").innerHTML = `<div style="color:var(--muted);padding:6px;">State cleared (idempotency store reset).</div>`;
+      document.getElementById("visualOut").innerHTML = `<div class="alert-box" style="color:var(--muted);">Idempotency store cleared. Ready for next run.</div>`;
+      document.getElementById("rawOut").textContent = "{}";
       setStatus("ready");
-      resetSteps();
+      resetPipeline();
     }
 
-    function resetSteps() {
-      document.querySelectorAll(".step").forEach(el => el.className = "step");
+    function resetPipeline() {
+      const defaults = {
+        trigger: "JSON enquiry", validate: "Schema & approved", dedupe: "Check enquiry_id",
+        decide: "Tier → checklist", approval: "Before actions", connector: "Bounded retries (3x)", output: "Checklist & redaction"
+      };
+      document.querySelectorAll(".node").forEach(el => {
+        el.className = "node";
+        const s = el.dataset.step;
+        document.getElementById(`sub-${s}`).textContent = defaults[s];
+      });
     }
 
-    function markStep(name, cls) {
-      const el = document.querySelector(`.step[data-step="${name}"]`);
-      if (el) el.className = `step ${cls}`;
+    function markStep(name, cls, subtext) {
+      const el = document.querySelector(`.node[data-step="${name}"]`);
+      if (el) el.className = `node ${cls}`;
+      if (subtext) document.getElementById(`sub-${name}`).textContent = subtext;
     }
 
     function setStatus(status) {
       const el = document.getElementById("statusBadge");
       el.textContent = status;
-      el.className = `status-pill ${status}`;
+      el.className = `pill ${status}`;
     }
 
     function maskEmail(email) {
@@ -322,13 +643,20 @@
     }
 
     function addLog(level, step, message, data = {}) {
-      const box = document.getElementById("logBox");
-      const entry = { ts: new Date().toISOString(), level, step, message, data: redact(data) };
-      const div = document.createElement("div");
-      div.className = `log-line ${level}`;
-      div.textContent = JSON.stringify(entry);
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
+      const list = document.getElementById("logList");
+      if (list.children.length === 1 && list.children[0].textContent.includes("No logs") || list.children[0]?.textContent.includes("cleared")) {
+        list.innerHTML = "";
+      }
+      const cleanData = redact(data);
+      const extra = Object.keys(cleanData).length ? " " + JSON.stringify(cleanData) : "";
+      const safeHtml = (message + extra)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/\*\*\*REDACTED\*\*\*/g, `<span class="redacted-mark">***REDACTED***</span>`);
+      const row = document.createElement("div");
+      row.className = "log-row";
+      row.innerHTML = `<span class="lvl ${level}">${level}</span><span class="step-lbl">${step}</span><span>${safeHtml}</span>`;
+      list.appendChild(row);
+      list.scrollTop = list.scrollHeight;
     }
 
     function validateEvent(ev) {
@@ -344,9 +672,7 @@
         if (ev.client.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ev.client.email)) {
           errs.push("client.email is not a valid e-mail address");
         }
-      } else if (ev.client !== undefined) {
-        errs.push("client must be an object");
-      }
+      } else if (ev.client !== undefined) errs.push("client must be an object");
       if (ev.service_tier && !["basic", "standard", "premium"].includes(ev.service_tier)) {
         errs.push(`service_tier must be one of ['basic', 'premium', 'standard'], got '${ev.service_tier}'`);
       }
@@ -368,85 +694,120 @@
       };
     }
 
-    function triggerWorkflow() {
-      resetSteps();
+    function renderChecklist(checklist) {
+      const rows = checklist.items.map(it => `
+        <div class="task-row">
+          <span class="task-id">${it.id}</span>
+          <span>${it.task}</span>
+          <span class="owner-tag">${it.owner}</span>
+          <span class="due-tag">Due ${it.due}</span>
+        </div>`).join("");
+      document.getElementById("visualOut").innerHTML = `
+        <div class="checklist-meta">
+          <div>
+            <strong style="font-size:14px;">${checklist.client}</strong>
+            <div style="font-size:12px;color:var(--muted);">Enquiry ${checklist.enquiry_id} • Generated ${checklist.generated_on}</div>
+          </div>
+          <span class="pill completed">${checklist.service_tier.toUpperCase()} • ${checklist.items.length} items</span>
+        </div>
+        <div class="task-list">${rows}</div>`;
+      document.getElementById("rawOut").textContent = JSON.stringify(checklist, null, 2);
+    }
+
+    function renderAlert(kind, title, detailsObj) {
+      document.getElementById("visualOut").innerHTML = `
+        <div class="alert-box ${kind}">
+          <strong style="display:block;margin-bottom:6px;">${title}</strong>
+          <pre style="max-height:220px;">${JSON.stringify(detailsObj, null, 2)}</pre>
+        </div>`;
+      document.getElementById("rawOut").textContent = JSON.stringify(detailsObj, null, 2);
+    }
+
+    function executeEvent(ev, mode, clearLogs = true) {
+      resetPipeline();
       document.getElementById("approvalGate").classList.remove("active");
-      document.getElementById("logBox").innerHTML = "";
-      let ev;
-      try {
-        ev = JSON.parse(document.getElementById("eventInput").value);
-      } catch (e) {
-        markStep("trigger", "err");
-        setStatus("rejected_invalid");
-        addLog("WARN", "trigger", "invalid JSON input");
-        document.getElementById("resultBox").textContent = JSON.stringify({ error: e.message }, null, 2);
-        return;
+      if (clearLogs) {
+        document.getElementById("suiteSummary").classList.add("hidden");
+        document.getElementById("logList").innerHTML = "";
       }
 
-      markStep("trigger", "ok");
+      markStep("trigger", "ok", ev.event_id || "parsed");
       addLog("INFO", "trigger", "event received", { payload: ev });
 
       const errors = validateEvent(ev);
       if (errors.length) {
-        markStep("validate", "err");
+        markStep("validate", "err", `${errors.length} schema error(s)`);
         setStatus("rejected_invalid");
         addLog("WARN", "validate", "event rejected: invalid schema", { errors });
-        document.getElementById("resultBox").textContent = JSON.stringify(redact({ routed_to: `output/rejected/${ev.event_id || "unknown"}.json`, reason: "invalid", errors, event: ev }), null, 2);
-        return;
+        renderAlert("warn", "Routed safely to output/rejected/ (Invalid Schema)", redact({ reason: "invalid", errors, event: ev }));
+        return "rejected_invalid";
       }
       if (String(ev.status).toLowerCase() !== "approved") {
-        markStep("validate", "warn");
+        markStep("validate", "warn", `status: ${ev.status}`);
         setStatus("rejected_not_approved");
         addLog("WARN", "validate", `enquiry status is '${ev.status}', not approved: routed to rejected/`);
-        document.getElementById("resultBox").textContent = JSON.stringify(redact({ routed_to: `output/rejected/${ev.event_id}.json`, reason: "not_approved", event: ev }), null, 2);
-        return;
+        renderAlert("warn", "Routed safely to output/rejected/ (Enquiry Not Approved)", redact({ reason: "not_approved", event: ev }));
+        return "rejected_not_approved";
       }
-      markStep("validate", "ok");
+      markStep("validate", "ok", "schema valid");
       addLog("INFO", "validate", "schema valid");
 
       if (processedStore.has(ev.enquiry_id)) {
-        markStep("dedupe", "warn");
+        markStep("dedupe", "warn", "duplicate skipped");
         setStatus("duplicate_skipped");
         addLog("WARN", "dedupe", `${ev.enquiry_id} already onboarded: duplicate skipped, no actions taken`);
-        document.getElementById("resultBox").textContent = JSON.stringify({ status: "duplicate_skipped", enquiry_id: ev.enquiry_id }, null, 2);
-        return;
+        renderAlert("warn", `Duplicate Event Skipped (${ev.enquiry_id})`, { status: "duplicate_skipped", enquiry_id: ev.enquiry_id, actions_taken: 0 });
+        return "duplicate_skipped";
       }
-      markStep("dedupe", "ok");
+      markStep("dedupe", "ok", "unique key");
 
       const checklist = buildChecklist(ev);
-      markStep("decide", "ok");
+      markStep("decide", "ok", `${checklist.service_tier} (${checklist.items.length})`);
       addLog("INFO", "decide", `tier '${checklist.service_tier}' -> ${checklist.items.length} checklist items`);
 
-      const mode = document.getElementById("approvalMode").value;
       pendingContext = { ev, checklist };
       if (mode === "interactive") {
-        markStep("approval", "warn");
+        markStep("approval", "warn", "awaiting reviewer");
         setStatus("awaiting_approval");
         document.getElementById("gateSummary").textContent =
-          `Enquiry ${ev.enquiry_id} (${ev.client.company}, ${ev.service_tier} tier, ${checklist.items.length} tasks). Planned mock calls: crm.create_client, email.send_welcome, tasks.create_tasks.`;
+          `Enquiry ${ev.enquiry_id} for ${ev.client.company} (${ev.service_tier} tier, ${checklist.items.length} tasks). Planned mock calls: crm.create_client, email.send_welcome, tasks.create_tasks.`;
         document.getElementById("approvalGate").classList.add("active");
-        document.getElementById("resultBox").textContent = JSON.stringify(checklist, null, 2);
-      } else {
-        resolveGate(mode === "approve", true);
+        renderChecklist(checklist);
+        return "awaiting_approval";
       }
+      return resolveGate(mode === "approve", true);
+    }
+
+    function triggerWorkflow() {
+      let ev;
+      try {
+        ev = JSON.parse(document.getElementById("eventInput").value);
+      } catch (e) {
+        resetPipeline();
+        markStep("trigger", "err", "JSON error");
+        setStatus("rejected_invalid");
+        renderAlert("err", "Invalid JSON Payload", { error: e.message });
+        return;
+      }
+      executeEvent(ev, document.getElementById("approvalMode").value, true);
     }
 
     function resolveGate(approved, simulated = false) {
-      if (!pendingContext) return;
+      if (!pendingContext) return null;
       const { ev, checklist } = pendingContext;
       pendingContext = null;
       document.getElementById("approvalGate").classList.remove("active");
       const reviewer = simulated ? "simulated-reviewer" : "human-reviewer";
 
       if (!approved) {
-        markStep("approval", "warn");
+        markStep("approval", "warn", "rejected");
         setStatus("rejected_by_human");
         addLog("WARN", "approval", `REJECTED by ${reviewer}`);
-        document.getElementById("resultBox").textContent = JSON.stringify(redact({ routed_to: `output/rejected/${ev.event_id}.json`, reason: "human_rejected", checklist }), null, 2);
-        return;
+        renderAlert("warn", "Rejected at Human Approval Gate (Zero Connector Calls)", redact({ reason: "human_rejected", routed_to: `output/rejected/${ev.event_id}.json`, checklist }));
+        return "rejected_by_human";
       }
 
-      markStep("approval", "ok");
+      markStep("approval", "ok", "approved");
       addLog("INFO", "approval", `APPROVED by ${reviewer}`);
       addLog("INFO", "connector", "mock connectors initialised (no real systems)", {
         config: {
@@ -457,41 +818,62 @@
       });
 
       const sim = ev.simulate || {};
-      const steps = [
-        ["crm", "crm.create_client"],
-        ["email", "email.send_welcome"],
-        ["tasks", "tasks.create_tasks"]
-      ];
-
+      const steps = [["crm", "crm.create_client"], ["email", "email.send_welcome"], ["tasks", "tasks.create_tasks"]];
+      let retriesUsed = 0;
       for (const [conn, label] of steps) {
         const failTimes = sim.connector === conn ? (sim.mode === "permanent" ? 99 : Number(sim.times || 0)) : 0;
-        let succeeded = false;
+        let ok = false;
         for (let attempt = 1; attempt <= 3; attempt++) {
           if (attempt <= failTimes) {
+            retriesUsed++;
             addLog("WARN", "retry", `${label} failed (attempt ${attempt}/3): ${conn}: simulated timeout (HTTP 503), call #${attempt}`, { attempt });
             if (sim.mode === "permanent") break;
           } else {
             addLog("INFO", "connector", `${label} succeeded`, { attempt });
-            succeeded = true;
+            ok = true;
             break;
           }
         }
-        if (!succeeded) {
-          markStep("connector", "err");
+        if (!ok) {
+          markStep("connector", "err", "retries exhausted");
+          markStep("output", "err", "dead_letter/");
           setStatus("failed");
           const errMsg = `${label}: gave up after 3 attempts`;
           addLog("ERROR", "failure", `workflow failed: ${errMsg}. Event sent to dead_letter/ for manual replay`);
-          document.getElementById("resultBox").textContent = JSON.stringify(redact({ routed_to: `output/dead_letter/${ev.event_id}.json`, error: errMsg, event: ev }), null, 2);
-          return;
+          renderAlert("err", "Routed to output/dead_letter/ (Retries Exhausted)", redact({ routed_to: `output/dead_letter/${ev.event_id}.json`, error: errMsg, event: ev }));
+          return "failed";
         }
       }
 
-      markStep("connector", "ok");
+      markStep("connector", retriesUsed ? "warn" : "ok", retriesUsed ? `ok (${retriesUsed} retries)` : "3 mock calls ok");
       processedStore.add(ev.enquiry_id);
-      markStep("output", "ok");
+      markStep("output", "ok", "checklist saved");
       setStatus("completed");
       addLog("INFO", "output", `checklist written to output/checklists/${ev.enquiry_id}.json; enquiry marked as onboarded`);
-      document.getElementById("resultBox").textContent = JSON.stringify(checklist, null, 2);
+      renderChecklist(checklist);
+      return "completed";
+    }
+
+    function runAllDemo() {
+      processedStore.clear();
+      document.getElementById("logList").innerHTML = "";
+      const cases = [
+        ["1. Normal approved", PRESETS.normal, "approve", "completed"],
+        ["2. Duplicate replay", PRESETS.normal, "approve", "duplicate_skipped"],
+        ["3. Invalid schema", PRESETS.invalid, "approve", "rejected_invalid"],
+        ["4. Not approved", PRESETS.not_approved, "approve", "rejected_not_approved"],
+        ["5. Transient recovers", PRESETS.transient, "approve", "completed"],
+        ["6. Retries exhausted", PRESETS.exhausted, "approve", "failed"],
+        ["7. Human rejects", PRESETS.human_reject, "reject", "rejected_by_human"]
+      ];
+      const cards = cases.map(([label, payload, mode, expected]) => {
+        const got = executeEvent(structuredClone(payload), mode, false);
+        const pass = got === expected;
+        return `<div class="suite-item"><span><strong>${pass ? "PASS" : "FAIL"}</strong> ${label}</span><span class="pill ${got}">${got}</span></div>`;
+      }).join("");
+      const box = document.getElementById("suiteSummary");
+      box.innerHTML = `<div class="suite-grid">${cards}</div>`;
+      box.classList.remove("hidden");
     }
 
     loadPreset("normal");
