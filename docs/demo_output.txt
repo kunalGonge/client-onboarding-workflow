@@ -1,4 +1,4 @@
-
+﻿
 --- 1. Normal approved enquiry ---
 [INFO ] trigger     event received
 [INFO ] validate    schema valid
@@ -8,7 +8,7 @@
 [INFO ] connector   crm.create_client succeeded
 [INFO ] connector   email.send_welcome succeeded
 [INFO ] connector   tasks.create_tasks succeeded
-[INFO ] output      checklist written to output/checklists/ENQ-2026-001.json; enquiry marked as onboarded
+[INFO ] output      checklist written to output\checklists\ENQ-2026-001.json; enquiry marked as onboarded
 
 --- 2. Same event replayed (duplicate) ---
 [INFO ] trigger     event received
@@ -35,7 +35,7 @@
 [INFO ] connector   crm.create_client succeeded
 [INFO ] connector   email.send_welcome succeeded
 [INFO ] connector   tasks.create_tasks succeeded
-[INFO ] output      checklist written to output/checklists/ENQ-2026-004.json; enquiry marked as onboarded
+[INFO ] output      checklist written to output\checklists\ENQ-2026-004.json; enquiry marked as onboarded
 
 --- 6. Failure, retries exhausted ---
 [INFO ] trigger     event received
